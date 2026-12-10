@@ -708,6 +708,8 @@ PLAIN_CANDIDATES="$TMP_DIR/plain-candidates.list"
 94.140.14.141 adguard
 208.67.222.222 cisco
 208.67.220.220 cisco
+77.88.8.8 yandex
+77.88.8.1 yandex
 EOF
     for dns in $OLD_PLAIN; do
         printf '%s %s\n' "$dns" "$dns"
