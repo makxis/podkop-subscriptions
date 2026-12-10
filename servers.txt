@@ -16,6 +16,11 @@
 # быстрый ответ, и фильтр 18+ в общем пуле блокировал бы сайты случайным
 # образом. Фильтры вредоносного и рекламы (Quad9, AdGuard и т. п.) срабатывают
 # так же случайно, но это безобидно.
+#
+# Только зарубежные независимые операторы. Российских (Яндекс, SafeDNS) и
+# китайских государственных (AliDNS, DNSPod, Baidu) здесь нет намеренно: они
+# обязаны выполнять требования своих регуляторов, а в режиме parallel быстрый
+# ответ близкого сервера забирал бы себе большинство запросов.
 # Строки с # игнорируются.
 
 # =====================================================================
@@ -40,14 +45,6 @@ https://doh.umbrella.com/dns-query                   cisco
 https://dns.adguard-dns.com/dns-query                adguard
 https://unfiltered.adguard-dns.com/dns-query         adguard
 
-# --- Россия ---
-# Из России Яндекс почти всегда быстрее всех и в режиме parallel будет
-# отвечать на большинство запросов. Если нужны только зарубежные upstream,
-# эти две строки можно удалить. Comss DNS не включён: он намеренно подменяет
-# ответы для части сервисов адресами своих прокси.
-https://common.dot.dns.yandex.net/dns-query          yandex
-tls://common.dot.dns.yandex.net                      yandex
-
 # --- европейские ---
 https://protective.joindns4.eu/dns-query             dns4eu
 https://unfiltered.joindns4.eu/dns-query             dns4eu
@@ -67,8 +64,6 @@ https://dns.njal.la/dns-query                        njalla
 tls://dns.mullvad.net                                mullvad
 
 # --- азиатские (полезны для замеров из РФ: реже попадают в блок-листы) ---
-https://dns.alidns.com/dns-query                     alidns
-https://doh.pub/dns-query                            dnspod
 https://dns.twnic.tw/dns-query                       twnic
 https://public.dns.iij.jp/dns-query                  iij
 
@@ -112,11 +107,6 @@ tls://ordns.he.net                                   he
 4.2.2.2            lumen
 8.26.56.26         comodo
 
-# --- Россия ---
-77.88.8.8          yandex
-77.88.8.1          yandex
-195.46.39.39       safedns
-
 # --- Европа ---
 91.239.100.100     uncensoreddns
 89.233.43.71       uncensoreddns
@@ -125,9 +115,5 @@ tls://ordns.he.net                                   he
 149.112.121.10     cira
 
 # --- Азия ---
-223.5.5.5          alidns
-223.6.6.6          alidns
-119.29.29.29       dnspod
-180.76.76.76       baidu
 101.101.101.101    twnic
 168.95.1.1         hinet

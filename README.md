@@ -249,7 +249,7 @@ Only one instance runs at a time, guarded by `/tmp/install-dnsproxy.lock`. Start
 - **Applying.** Only in a terminal and only after `y`. A list where nothing reached 3/3 stays as it was, and `[/domain/]address` rules in upstream are kept. Before writing, the config is copied to `/root/dnsproxy-servers-backup-<date>.config`; after the restart dnsproxy is checked with a lookup for `openwrt.org`, and a failed lookup puts everything back.
 - **Load.** Servers are tested one at a time, at most one test dnsproxy (on `127.0.0.11`, or on the first free address up to `127.0.0.19` if that one is taken, e.g. by AdGuard Home) runs at any moment, and waiting relies on `nslookup`'s own timeout with no polling loops. Only `dnsproxy` and `nslookup` are needed, no Python.
 
-There are no family (adult content) filters in the list: in `parallel` mode the fastest answer wins, so such a filter would block sites at random. From Russia, Yandex is nearly always the fastest and will answer most queries; if you want foreign upstreams only, delete its lines from `servers.txt`.
+There are no family (adult content) filters in the list: in `parallel` mode the fastest answer wins, so such a filter would block sites at random. The list holds foreign independent operators only: Russian resolvers (Yandex, SafeDNS) and Chinese state ones (AliDNS, DNSPod, Baidu) are left out on purpose.
 
 </details>
 

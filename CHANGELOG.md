@@ -1,5 +1,19 @@
 # Changelog
 
+## servers.txt and install-dnsproxy.sh, 2026-12-10
+
+Both are fetched from `main` directly, so this is live as soon as it is
+pushed, with no version bump.
+
+- Only foreign independent resolvers are left in `servers.txt`. Removed
+  Yandex (DoH, DoT and 77.88.8.8/77.88.8.1) and SafeDNS, which are Russian,
+  and the Chinese state-run AliDNS, DNSPod and Baidu. From Russia Yandex was
+  nearly always the fastest, so in `parallel` mode it answered most queries.
+- `install-dnsproxy.sh` no longer has Yandex in its built-in fallback list,
+  used when `servers.txt` cannot be fetched.
+- Already configured routers keep their lists: run `test-doh.sh` or
+  `install-dnsproxy.sh --reset-servers` to pick servers again.
+
 ## test-doh.sh and servers.txt, 2026-11-03
 
 Both are fetched from `main` directly, so this is live as soon as it is
