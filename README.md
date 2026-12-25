@@ -168,7 +168,7 @@ sh /tmp/podkop-sub-uninstall.sh --purge-config
 
 A separate script, not directly related to subscriptions. It installs AdGuard dnsproxy on `127.0.0.10:53`: DNS queries go out encrypted to several independent DoH servers at once and the first answer wins, and if all of them are unreachable, the query falls back to plain DNS. The config is lean on purpose: without HTTP/3 and its own cache, dnsproxy takes a few megabytes of RAM.
 
-The script has its own version numbering. It prints the installed version at the end of the run, as `Версия установщика: 1.9.2`.
+The script has its own version numbering. It prints the installed version at the end of the run, as `Версия установщика: 1.9.3`.
 
 ```sh
 wget -O /tmp/install-dnsproxy.sh https://raw.githubusercontent.com/makxis/podkop-subscriptions/main/install-dnsproxy.sh && sh /tmp/install-dnsproxy.sh
@@ -177,7 +177,7 @@ wget -O /tmp/install-dnsproxy.sh https://raw.githubusercontent.com/makxis/podkop
 Install and test the upstream servers in one command:
 
 ```sh
-wget -O /tmp/install-dnsproxy.sh https://raw.githubusercontent.com/makxis/podkop-subscriptions/main/install-dnsproxy.sh && sh /tmp/install-dnsproxy.sh --test-servers
+wget -O /tmp/install-dnsproxy.sh "https://raw.githubusercontent.com/makxis/podkop-subscriptions/main/install-dnsproxy.sh?t=$(date +%s)" && sh /tmp/install-dnsproxy.sh --test-servers
 ```
 
 - **Re-running is safe**, and it brings a router set up by an older version of the script to the current configuration. Servers chosen earlier and the LuCI presets are kept. If the final check fails, the script puts everything back on its own.
@@ -196,8 +196,8 @@ wget -O /tmp/install-dnsproxy.sh https://raw.githubusercontent.com/makxis/podkop
 | `--configure-podkop` | Point Podkop's DNS at dnsproxy automatically. By default `/etc/config/podkop` is not modified. |
 | `--no-podkop-restart` | With `--configure-podkop`: configure Podkop but do not restart it. |
 | `--no-podkop` | Leave Podkop alone. This is the default; the flag is kept for compatibility. |
-| `--test-servers` | After installing, test the servers from `servers.txt` with `test-doh.sh`. |
-| `--servers-list PATH` | With `--test-servers`: use this list instead of `servers.txt`. |
+| `--test-servers` | Download a fresh `servers.txt` on each run for bootstrap, fallback and the `test-doh.sh` test. Ignore any copy next to the installer. If the download fails, stop before changing settings. |
+| `--servers-list PATH` | With `--test-servers`, use the specified file for the test. The installer selects bootstrap and fallback servers as in a normal run. |
 | `--reset-servers` | Do not keep the upstreams chosen earlier; write the default list. |
 | `--no-isp-dns` | Do not add the ISP's resolvers to bootstrap and fallback. |
 | `--config-only` | Do not install packages, only write the config. |

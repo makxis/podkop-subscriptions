@@ -22,7 +22,7 @@
 
 set -eu
 
-SCRIPT_VERSION="1.9.2"
+SCRIPT_VERSION="1.9.3"
 FANTASTIC_ROOT="https://fantastic-packages.github.io/releases"
 FANTASTIC_ARCHIVE_ROOT="https://raw.githubusercontent.com/fantastic-packages/releases/archive"
 REPO="${REPO:-makxis/podkop-subscriptions}"
@@ -85,11 +85,9 @@ usage() {
   --release 24.10      Принудительно указать ветку Fantastic Packages.
   --arch x86_64        Каталог архитектуры Fantastic Packages, откуда брать
                        luci-app-dnsproxy. На сам dnsproxy не влияет.
-  --test-servers       После установки прогнать upstream-сервера из
-                       servers.txt через test-doh.sh (без Python) и
-                       напечатать таблицу с задержками.
-  --servers-list PATH  С --test-servers: свой список серверов вместо
-                       servers.txt рядом со скриптом.
+  --test-servers       Скачать свежий servers.txt из репозитория и после
+                       установки проверить серверы через test-doh.sh.
+  --servers-list PATH  С --test-servers использовать для теста свой файл.
   --help               Показать эту справку.
 EOF
 }
@@ -255,6 +253,18 @@ on_signal() {
 }
 trap cleanup 0
 trap on_signal 1 2 15
+
+# Для теста берём один снимок списка до изменения настроек. Новый URL
+# обходит кеш GitHub Raw, а файл рядом с установщиком может быть устаревшим.
+SERVERS_TXT=""
+if [ "$TEST_SERVERS" = "1" ] && [ -z "$SERVERS_LIST_OVERRIDE" ]; then
+    SERVERS_TXT="$TMP_DIR/servers.txt"
+    log "Скачиваю свежий servers.txt из $RAW_BASE"
+    wget -q -T 15 -O "$SERVERS_TXT" "$RAW_BASE/servers.txt?t=$(date +%s)-$$" ||
+        die "Не удалось скачать свежий servers.txt. Проверьте подключение и повторите запуск"
+    grep -Eq '^[[:space:]]*((https|tls|quic)://[^[:space:]]+|[0-9]+(\.[0-9]+){3})([[:space:]]|$)' "$SERVERS_TXT" ||
+        die "В скачанном servers.txt нет адресов DNS-серверов"
+fi
 
 backup_file() {
     src="$1"
@@ -680,14 +690,14 @@ fi
 # адрес. Четырёх разных операторов плюс провайдера для запасного пути хватает.
 PLAIN_PICK=4
 
-# Кандидаты — голые IPv4 из servers.txt (тот же список, что у test-doh.sh) с
-# меткой оператора; если файла нет ни рядом, ни в репозитории — встроенный
-# короткий набор.
-SERVERS_TXT=""
-if [ -f "$SCRIPT_DIR/servers.txt" ]; then
-    SERVERS_TXT="$SCRIPT_DIR/servers.txt"
-elif wget -q -T 15 -O "$TMP_DIR/servers.txt" "$RAW_BASE/servers.txt" 2>/dev/null; then
-    SERVERS_TXT="$TMP_DIR/servers.txt"
+# Используем уже скачанный список и для bootstrap/fallback. В остальных
+# режимах сохраняем прежний порядок поиска и встроенный резервный набор.
+if [ -z "$SERVERS_TXT" ]; then
+    if [ -f "$SCRIPT_DIR/servers.txt" ]; then
+        SERVERS_TXT="$SCRIPT_DIR/servers.txt"
+    elif wget -q -T 15 -O "$TMP_DIR/servers.txt" "$RAW_BASE/servers.txt" 2>/dev/null; then
+        SERVERS_TXT="$TMP_DIR/servers.txt"
+    fi
 fi
 
 PLAIN_CANDIDATES="$TMP_DIR/plain-candidates.list"
@@ -1158,21 +1168,7 @@ if [ "$TEST_SERVERS" = "1" ]; then
     fi
 
     if [ -n "$TEST_DOH_PATH" ]; then
-        if [ -n "$SERVERS_LIST_OVERRIDE" ]; then
-            SERVERS_LIST_PATH="$SERVERS_LIST_OVERRIDE"
-        elif [ -f "$SCRIPT_DIR/servers.txt" ]; then
-            SERVERS_LIST_PATH="$SCRIPT_DIR/servers.txt"
-        else
-            SERVERS_LIST_PATH="$TMP_DIR/servers.txt"
-            if ! wget -q -T 15 -O "$SERVERS_LIST_PATH" "$RAW_BASE/servers.txt"; then
-                warn "Не удалось скачать servers.txt, тест пропущен"
-                SERVERS_LIST_PATH=""
-            fi
-        fi
-
-        if [ -n "${SERVERS_LIST_PATH:-}" ]; then
-            sh "$TEST_DOH_PATH" "$SERVERS_LIST_PATH" || warn "Тест серверов завершился с ошибкой"
-        fi
+        sh "$TEST_DOH_PATH" "${SERVERS_LIST_OVERRIDE:-$SERVERS_TXT}" || warn "Тест серверов завершился с ошибкой"
     fi
 fi
 
