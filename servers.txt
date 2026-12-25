@@ -72,7 +72,6 @@ https://public.dns.iij.jp/dns-query                  iij
 https://freedns.controld.com/p0                      controld
 https://private.canadianshield.cira.ca/dns-query     cira
 https://ordns.he.net/dns-query                       he
-https://doh.cleanbrowsing.org/doh/security-filter/   cleanbrowsing
 # NextDNS убран: в РФ заблокирован.
 
 # --- DoT тех же операторов: блокируют часто по протоколу или имени, и DoT
@@ -102,7 +101,6 @@ tls://ordns.he.net                                   he
 208.67.220.220     cisco
 76.76.2.0          controld
 76.76.10.0         controld
-185.228.168.9      cleanbrowsing
 64.6.64.6          ultradns
 4.2.2.1            lumen
 4.2.2.2            lumen
